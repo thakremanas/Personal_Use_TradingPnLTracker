@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Groww Profit Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e4e7ed;
+    --border2: #d0d5df;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --dim: #9ca3af;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --green-border: #a7f3d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 2.5rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .container { width: 100%; max-width: 700px; }
+
+  /* Header */
+  .header {
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 12px; }
+
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { color: #fff; }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .header .sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .header-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid var(--blue-border);
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* Two-row toggles */
+  .toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .toggle-row {
+    display: grid;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .toggle-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .toggle-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .toggle-row-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding: 2px 6px 0;
+  }
+
+  .mode-btn {
+    padding: 9px 14px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 7px;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .mode-btn.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .mode-btn:not(.active):hover { color: var(--text); background: rgba(0,0,0,0.03); }
+
+  /* Direction pill — shown contextually */
+  .direction-hint {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .direction-hint .pill {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .pill-long { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .pill-short { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  /* Inputs */
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  .input-prefix {
+    padding: 0 0 0 11px;
+    font-size: 14px;
+    color: var(--dim);
+    font-weight: 500;
+    user-select: none;
+  }
+
+  .input-wrap input {
+    flex: 1;
+    padding: 9px 11px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Exchange */
+  .exchange-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .exchange-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .ex-btn {
+    padding: 4px 13px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .ex-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Results */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .result-card {
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .result-card.highlight-profit { background: var(--green-bg); border-color: var(--green-border); }
+  .result-card.highlight-loss   { background: var(--red-bg);   border-color: var(--red-border); }
+
+  .rlabel {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .rval {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .rval.profit  { color: var(--green); }
+  .rval.loss    { color: var(--red); }
+  .rval.neutral { color: var(--text); }
+
+  /* Info strip */
+  .info-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .info-cell {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .info-cell.plain { background: var(--bg); border-color: var(--border); }
+
+  .info-cell .ilabel {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .info-cell .ival { font-size: 14px; font-weight: 700; color: var(--amber); }
+  .info-cell.plain .ival { color: var(--text); }
+
+  /* Turnover split */
+  .turnover-split {
+    margin-top: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px 10px;
+  }
+
+  .ts-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .ts-cell {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ts-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border2);
+    margin: 0 16px;
+  }
+
+  .ts-icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .buy-icon  { background: var(--green-bg);  color: var(--green); border: 1px solid var(--green-border); }
+  .sell-icon { background: var(--red-bg);    color: var(--red);   border: 1px solid var(--red-border); }
+  .total-icon { background: var(--blue-bg);  color: var(--accent); border: 1px solid var(--blue-border); }
+
+  .ts-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .ts-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ts-total { color: var(--accent); }
+
+  .ts-bar-wrap {
+    display: flex;
+    height: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 10px;
+    gap: 2px;
+  }
+
+  .ts-bar-buy  { height: 100%; background: var(--green); border-radius: 4px 0 0 4px; transition: width 0.35s ease; }
+  .ts-bar-sell { height: 100%; background: var(--red);   border-radius: 0 4px 4px 0; transition: width 0.35s ease; }
+
+  /* Charges */
+  .section-header {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .charges-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .charges-table tr { border-bottom: 1px solid var(--border); transition: opacity 0.2s; }
+  .charges-table tr:last-child { border-bottom: none; }
+
+  .charges-table td { padding: 9px 4px; color: var(--muted); }
+  .charges-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .charges-table tr.faded { opacity: 0.3; }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+
+  .total-row .tname { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .total-row .tval  { font-size: 15px; font-weight: 700; color: var(--red); }
+
+  /* P&L bar */
+  .pnl-bar-wrap {
+    margin: 0.75rem 0;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .pnl-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.35s ease, background 0.25s;
+    background: var(--green);
+  }
+
+  .note {
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Profit Calculator</h1>
+        <div class="sub">Groww · Equity · NSE / BSE</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Official Groww rates
+    </div>
+  </div>
+
+  <!-- Inputs card -->
+  <div class="card">
+
+    <!-- Row 1: Trade type -->
+    <div class="toggle-group">
+      <div class="toggle-row cols-2">
+        <button class="mode-btn active" id="btn-intraday" onclick="setTradeType('intraday')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Intraday
+        </button>
+        <button class="mode-btn" id="btn-delivery" onclick="setTradeType('delivery')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+          Delivery
+        </button>
+      </div>
+
+      <!-- Row 2: Direction -->
+      <div class="toggle-row cols-2">
+        <button class="mode-btn active" id="btn-long" onclick="setDirection('long')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+          Long (Buy → Sell)
+        </button>
+        <button class="mode-btn" id="btn-short" onclick="setDirection('short')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="18" x2="12" y2="6"/></svg>
+          Short (Sell → Buy)
+        </button>
+      </div>
+    </div>
+
+    <!-- Direction hint -->
+    <div class="direction-hint" id="direction-hint">
+      <span class="pill pill-long" id="dir-pill">LONG</span>
+      <span id="dir-text">Enter your buy price and the target sell price to calculate profit.</span>
+    </div>
+
+    <div class="inputs-row">
+      <div class="field">
+        <label>Quantity</label>
+        <div class="input-wrap">
+          <input type="number" id="qty" value="100" min="1" oninput="calc()" placeholder="0" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="price1-label">Buy price</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="price1" value="500" min="0.01" step="0.01" oninput="calc()" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="price2-label">Sell price</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="price2" value="510" min="0.01" step="0.01" oninput="calc()" placeholder="0.00" />
+        </div>
+      </div>
+    </div>
+
+    <div class="exchange-row">
+      <span class="exchange-label">Exchange</span>
+      <button class="ex-btn active" id="ex-nse" onclick="setExchange('nse')">NSE</button>
+      <button class="ex-btn" id="ex-bse" onclick="setExchange('bse')">BSE</button>
+    </div>
+  </div>
+
+  <!-- Results card -->
+  <div class="card">
+    <div class="card-title">Summary</div>
+
+    <div class="pnl-bar-wrap">
+      <div class="pnl-bar-fill" id="pnl-bar-fill"></div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card" id="card-gross">
+        <div class="rlabel">Gross P&amp;L</div>
+        <div class="rval" id="gross-pnl">₹0</div>
+      </div>
+      <div class="result-card" id="card-net">
+        <div class="rlabel">Net P&amp;L</div>
+        <div class="rval" id="net-pnl">₹0</div>
+      </div>
+      <div class="result-card">
+        <div class="rlabel">Total charges</div>
+        <div class="rval neutral" id="total-charges-top">₹0</div>
+      </div>
+      <div class="result-card">
+        <div class="rlabel">Return %</div>
+        <div class="rval" id="return-pct">0.00%</div>
+      </div>
+    </div>
+
+    <div class="info-strip">
+      <div class="info-cell">
+        <div class="ilabel" id="be-label">Breakeven sell price</div>
+        <div class="ival" id="breakeven">₹0.00</div>
+      </div>
+      <div class="info-cell plain">
+        <div class="ilabel" id="ref-label">Invested amount</div>
+        <div class="ival" id="ref-val">₹0</div>
+      </div>
+      <div class="info-cell plain">
+        <div class="ilabel">Total turnover</div>
+        <div class="ival" id="turnover">₹0</div>
+      </div>
+    </div>
+
+    <div class="turnover-split">
+      <div class="ts-row">
+        <div class="ts-cell">
+          <div class="ts-icon buy-icon">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+          </div>
+          <div>
+            <div class="ts-label" id="ts-buy-label">Buy turnover</div>
+            <div class="ts-val" id="ts-buy">₹0.00</div>
+          </div>
+        </div>
+        <div class="ts-divider"></div>
+        <div class="ts-cell">
+          <div class="ts-icon sell-icon">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="18" x2="12" y2="6"/></svg>
+          </div>
+          <div>
+            <div class="ts-label" id="ts-sell-label">Sell turnover</div>
+            <div class="ts-val" id="ts-sell">₹0.00</div>
+          </div>
+        </div>
+        <div class="ts-divider"></div>
+        <div class="ts-cell">
+          <div class="ts-icon total-icon">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <div>
+            <div class="ts-label">Total turnover</div>
+            <div class="ts-val ts-total" id="ts-total">₹0.00</div>
+          </div>
+        </div>
+      </div>
+      <div class="ts-bar-wrap">
+        <div class="ts-bar-buy" id="ts-bar-buy"></div>
+        <div class="ts-bar-sell" id="ts-bar-sell"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charges card -->
+  <div class="card">
+    <div class="section-header">Charges breakdown</div>
+
+    <table class="charges-table">
+      <tr>
+        <td id="brok-buy-label">Brokerage — buy</td>
+        <td id="c-brok-buy">₹0.00</td>
+      </tr>
+      <tr>
+        <td id="brok-sell-label">Brokerage — sell</td>
+        <td id="c-brok-sell">₹0.00</td>
+      </tr>
+      <tr>
+        <td>STT (Securities Transaction Tax)</td>
+        <td id="c-stt">₹0.00</td>
+      </tr>
+      <tr>
+        <td>Exchange transaction charges</td>
+        <td id="c-exc">₹0.00</td>
+      </tr>
+      <tr>
+        <td>SEBI turnover fee</td>
+        <td id="c-sebi">₹0.00</td>
+      </tr>
+      <tr>
+        <td>GST (18% on brokerage + exchange + SEBI)</td>
+        <td id="c-gst">₹0.00</td>
+      </tr>
+      <tr>
+        <td id="stamp-label">Stamp duty (on buy leg)</td>
+        <td id="c-stamp">₹0.00</td>
+      </tr>
+      <tr id="dp-row">
+        <td>DP charges (on sell leg)</td>
+        <td id="c-dp">₹0.00</td>
+      </tr>
+    </table>
+
+    <div class="total-row">
+      <span class="tname">Total charges deducted</span>
+      <span class="tval" id="total-charges-bottom">₹0.00</span>
+    </div>
+
+    <div class="note" id="calc-note"></div>
+  </div>
+
+</div>
+
+<script>
+  let tradeType = 'intraday';
+  let direction = 'long';
+  let exchange  = 'nse';
+
+  function setTradeType(t) {
+    tradeType = t;
+    document.getElementById('btn-intraday').classList.toggle('active', t === 'intraday');
+    document.getElementById('btn-delivery').classList.toggle('active', t === 'delivery');
+    // Short only available in intraday
+    if (t === 'delivery' && direction === 'short') setDirection('long');
+    document.getElementById('btn-short').style.opacity = t === 'delivery' ? '0.4' : '1';
+    document.getElementById('btn-short').style.pointerEvents = t === 'delivery' ? 'none' : 'auto';
+    calc();
+  }
+
+  function setDirection(d) {
+    if (tradeType === 'delivery' && d === 'short') return;
+    direction = d;
+    document.getElementById('btn-long').classList.toggle('active', d === 'long');
+    document.getElementById('btn-short').classList.toggle('active', d === 'short');
+
+    // Update labels
+    if (d === 'long') {
+      document.getElementById('price1-label').textContent = 'Buy price';
+      document.getElementById('price2-label').textContent = 'Sell price';
+      document.getElementById('dir-pill').textContent = 'LONG';
+      document.getElementById('dir-pill').className = 'pill pill-long';
+      document.getElementById('dir-text').textContent = 'Enter your buy price and the target sell price to calculate profit.';
+      document.getElementById('be-label').textContent = 'Breakeven sell price';
+      document.getElementById('ref-label').textContent = 'Invested amount';
+      document.getElementById('brok-buy-label').textContent = 'Brokerage — buy';
+      document.getElementById('brok-sell-label').textContent = 'Brokerage — sell';
+      document.getElementById('stamp-label').textContent = 'Stamp duty (on buy leg)';
+    } else {
+      document.getElementById('price1-label').textContent = 'Sell price (short)';
+      document.getElementById('price2-label').textContent = 'Buy price (cover)';
+      document.getElementById('dir-pill').textContent = 'SHORT';
+      document.getElementById('dir-pill').className = 'pill pill-short';
+      document.getElementById('dir-text').textContent = 'You sell first, then buy to cover. Breakeven is the max price you can buy back at and still not lose.';
+      document.getElementById('be-label').textContent = 'Breakeven buy price';
+      document.getElementById('ref-label').textContent = 'Received (sell value)';
+      document.getElementById('brok-buy-label').textContent = 'Brokerage — cover (buy)';
+      document.getElementById('brok-sell-label').textContent = 'Brokerage — short (sell)';
+      document.getElementById('stamp-label').textContent = 'Stamp duty (on cover leg)';
+    }
+    calc();
+  }
+
+  function setExchange(e) {
+    exchange = e;
+    document.getElementById('ex-nse').classList.toggle('active', e === 'nse');
+    document.getElementById('ex-bse').classList.toggle('active', e === 'bse');
+    calc();
+  }
+
+  function brokerage(orderVal) {
+    return Math.max(Math.min(0.001 * orderVal, 20), 5);
+  }
+
+  function inr(n) {
+    return '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function inrSigned(n) {
+    const s = Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? '−₹' : '₹') + s;
+  }
+
+  function calc() {
+    const qty    = parseFloat(document.getElementById('qty').value)    || 0;
+    const price1 = parseFloat(document.getElementById('price1').value) || 0;
+    const price2 = parseFloat(document.getElementById('price2').value) || 0;
+
+    // Assign buy/sell based on direction
+    const buyPrice  = direction === 'long' ? price1 : price2;
+    const sellPrice = direction === 'long' ? price2 : price1;
+
+    const buyVal   = qty * buyPrice;
+    const sellVal  = qty * sellPrice;
+    const turnover = buyVal + sellVal;
+
+    // P&L: positive = profit for long (sell > buy), positive = profit for short (sell > buy still)
+    const grossPnl = sellVal - buyVal;
+
+    const brokBuy  = brokerage(buyVal);
+    const brokSell = brokerage(sellVal);
+
+    let stt = 0, stamp = 0, dp = 0;
+
+    if (tradeType === 'intraday') {
+      stt   = 0.00025 * sellVal;   // STT only on sell for intraday
+      stamp = 0.00003 * buyVal;    // stamp on buy leg
+    } else {
+      stt   = 0.001 * (buyVal + sellVal);
+      stamp = 0.00015 * buyVal;
+      dp    = sellVal >= 100 ? 20 : 0;
+    }
+
+    const excRate = exchange === 'nse' ? 0.0000297 : 0.0000375;
+    const exc  = excRate * turnover;
+    const sebi = 0.000001 * turnover;
+    const gst  = 0.18 * (brokBuy + brokSell + exc + sebi);
+
+    const totalCharges = brokBuy + brokSell + stt + exc + sebi + gst + stamp + dp;
+    const netPnl       = grossPnl - totalCharges;
+
+    // Return % base:
+    // Long → based on buy value (capital deployed)
+    // Short → based on sell value (capital received / margin used)
+    const base = direction === 'long' ? buyVal : sellVal;
+    const returnPct = base > 0 ? (netPnl / base) * 100 : 0;
+
+    // Breakeven:
+    // Long  → minimum sell price per share to cover all charges
+    // Short → maximum buy-back price per share to cover all charges
+    const chargesPerShare = totalCharges / (qty || 1);
+    const breakeven = direction === 'long'
+      ? buyPrice  + chargesPerShare
+      : sellPrice - chargesPerShare;
+
+    // P&L bar
+    const fill = document.getElementById('pnl-bar-fill');
+    const barPct = Math.min(Math.max((netPnl / (Math.abs(grossPnl) || 1)) * 50 + 50, 0), 100);
+    fill.style.width = barPct + '%';
+    fill.style.background = netPnl >= 0 ? '#059669' : '#dc2626';
+
+    // Card highlights
+    document.getElementById('card-net').className   = 'result-card ' + (netPnl   >= 0 ? 'highlight-profit' : 'highlight-loss');
+    document.getElementById('card-gross').className = 'result-card ' + (grossPnl >= 0 ? 'highlight-profit' : 'highlight-loss');
+
+    setVal('gross-pnl', inrSigned(grossPnl), grossPnl >= 0 ? 'profit' : 'loss');
+    setVal('net-pnl',   inrSigned(netPnl),   netPnl   >= 0 ? 'profit' : 'loss');
+    setVal('total-charges-top', inr(totalCharges), 'neutral');
+    setVal('return-pct', (returnPct >= 0 ? '+' : '') + returnPct.toFixed(2) + '%', returnPct >= 0 ? 'profit' : 'loss');
+
+    document.getElementById('breakeven').textContent = '₹' + breakeven.toFixed(2);
+    document.getElementById('ref-val').textContent   = '₹' + (direction === 'long' ? buyVal : sellVal).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    document.getElementById('turnover').textContent  = '₹' + turnover.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+    // Turnover split
+    const fmtT = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('ts-buy').textContent   = fmtT(buyVal);
+    document.getElementById('ts-sell').textContent  = fmtT(sellVal);
+    document.getElementById('ts-total').textContent = fmtT(turnover);
+
+    // Update buy/sell labels contextually for short trades
+    document.getElementById('ts-buy-label').textContent  = direction === 'short' ? 'Cover (buy)' : 'Buy total';
+    document.getElementById('ts-sell-label').textContent = direction === 'short' ? 'Short (sell)' : 'Sell total';
+
+    // Split bar
+    const buyPct  = turnover > 0 ? (buyVal  / turnover) * 100 : 50;
+    const sellPct = turnover > 0 ? (sellVal / turnover) * 100 : 50;
+    document.getElementById('ts-bar-buy').style.width  = buyPct  + '%';
+    document.getElementById('ts-bar-sell').style.width = sellPct + '%';
+
+    document.getElementById('c-brok-buy').textContent  = inr(brokBuy);
+    document.getElementById('c-brok-sell').textContent = inr(brokSell);
+    document.getElementById('c-stt').textContent       = inr(stt);
+    document.getElementById('c-exc').textContent       = inr(exc);
+    document.getElementById('c-sebi').textContent      = inr(sebi);
+    document.getElementById('c-gst').textContent       = inr(gst);
+    document.getElementById('c-stamp').textContent     = inr(stamp);
+    document.getElementById('c-dp').textContent        = inr(dp);
+    document.getElementById('total-charges-bottom').textContent = inr(totalCharges);
+
+    document.getElementById('dp-row').classList.toggle('faded', tradeType === 'intraday');
+
+    const exName = exchange.toUpperCase();
+    const beExplain = direction === 'long'
+      ? `Breakeven sell price = buy price + charges per share (₹${chargesPerShare.toFixed(2)}). You need to sell above ₹${breakeven.toFixed(2)} to make a profit.`
+      : `Breakeven buy price = sell price − charges per share (₹${chargesPerShare.toFixed(2)}). You need to cover below ₹${breakeven.toFixed(2)} to make a profit.`;
+
+    document.getElementById('calc-note').textContent =
+      (tradeType === 'intraday'
+        ? '* Intraday: STT 0.025% on sell · Stamp duty 0.003% on buy · No DP charges · '
+        : '* Delivery: STT 0.1% on both legs · Stamp duty 0.015% on buy · DP ₹20 per sell · ') +
+      `Brokerage capped at ₹20 per leg, min ₹5 · ${exName} exchange charge 0.00297% · ${beExplain}`;
+  }
+
+  function setVal(id, val, cls) {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.className = 'rval ' + (cls || '');
+  }
+
+  calc();
+</script>
+</body>
+</html>
